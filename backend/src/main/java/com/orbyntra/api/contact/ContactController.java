@@ -16,7 +16,7 @@ public class ContactController {
     @PostMapping
     public ResponseEntity<ContactResponse> submit(@Valid @RequestBody ContactRequest request) {
         if (request.website() != null && !request.website().isBlank()) {
-            return ResponseEntity.ok(new ContactResponse("accepted", "Thank you. Your request has been recorded."));
+            return ResponseEntity.ok(new ContactResponse("accepted", "Thank you."));
         }
         service.send(request);
         return ResponseEntity.ok(new ContactResponse("sent", "Your enquiry was submitted successfully."));
