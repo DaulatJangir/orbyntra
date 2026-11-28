@@ -1,0 +1,153 @@
+<header class="nav-wrap" [class.compact]="scrolled">
+  <nav class="nav" aria-label="Main navigation">
+    <a class="brand" href="#home" (click)="scrollTo('home')"><span class="brand-mark">O</span><span>{{ company.name }}</span></a>
+    <button class="menu-toggle" type="button" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation">☰</button>
+    <div class="nav-links" [class.open]="menuOpen">
+      <a href="#home" [class.active]="activeSection === 'home'" (click)="scrollTo('home')">Home</a>
+      <a href="#services" [class.active]="activeSection === 'services'" (click)="scrollTo('services')">Services</a>
+      <a href="#ai-solutions" (click)="scrollTo('ai-solutions')">AI Solutions</a>
+      <a href="#process" (click)="scrollTo('process')">Process</a>
+      <a href="#global" (click)="scrollTo('global')">Global Reach</a>
+      <a href="#faq" (click)="scrollTo('faq')">FAQ</a>
+      <a class="nav-cta" href="#contact" (click)="scrollTo('contact')">Start a Project <span>↗</span></a>
+    </div>
+  </nav>
+</header>
+
+<main>
+<section class="hero section" id="home">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> SOFTWARE · APPLICATIONS · AI</div>
+    <h1>Building software<br>that <em>reaches the world.</em></h1>
+    <p class="hero-lead">We engineer digital products, connected applications and practical AI solutions for teams ready to move forward.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="#contact" (click)="scrollTo('contact')">Start a Project <span>↗</span></a>
+      <a class="button secondary" href="#services" (click)="scrollTo('services')">Explore Services <span>↓</span></a>
+    </div>
+    <div class="hero-foot"><span class="line"></span><span>Headquartered in {{ company.headquarters }}</span></div>
+  </div>
+  <div class="globe-stage" aria-label="Decorative globe showing global connectivity">
+    <div class="globe-halo"></div>
+    <div class="globe">
+      <div class="globe-grid"></div><div class="globe-shine"></div>
+      <svg class="globe-arcs" viewBox="0 0 600 600" role="img" aria-label="Connections radiating from Bengaluru">
+        <path d="M300 300 Q260 80 150 170"/><path d="M300 300 Q400 60 480 190"/><path d="M300 300 Q500 260 510 360"/><path d="M300 300 Q190 500 100 390"/><path d="M300 300 Q310 470 400 500"/>
+        <circle cx="300" cy="300" r="5"/><circle cx="150" cy="170" r="3"/><circle cx="480" cy="190" r="3"/><circle cx="510" cy="360" r="3"/><circle cx="100" cy="390" r="3"/><circle cx="400" cy="500" r="3"/>
+      </svg>
+    </div>
+    <div class="origin"><span></span><b>Bengaluru</b><small>HEADQUARTERS</small></div>
+    <div class="orbit-label label-one">London</div><div class="orbit-label label-two">Singapore</div><div class="orbit-label label-three">New York</div>
+    <div class="globe-caption">CONNECTED BY IDEAS. BUILT FOR EVERYWHERE.</div>
+  </div>
+  <a class="scroll-cue" href="#services" (click)="scrollTo('services')"><span></span> SCROLL TO EXPLORE</a>
+</section>
+
+<section class="section services-section" id="services">
+  <div class="section-head"><div><div class="eyebrow">WHAT WE BUILD</div><h2>Engineering for <em>what’s next.</em></h2></div><p>From a focused feature to a complete digital product, we bring the thinking and engineering together.</p></div>
+  <div class="service-grid">
+    @for (service of services; track service.number) {
+      <article class="service-card" [class.wide]="service.number === '07'">
+        <div class="card-top"><span class="service-icon">{{ service.icon }}</span><span class="number">{{ service.number }}</span></div>
+        <h3>{{ service.title }}</h3><p>{{ service.copy }}</p>
+        <ul>@for (item of service.deliverables; track item) { <li>{{ item }}</li> }</ul>
+        <button class="text-link" type="button" (click)="discuss(service.title)">Discuss this service <span>↗</span></button>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="section ai-section" id="ai-solutions">
+  <div class="section-head"><div><div class="eyebrow">AI, MADE USEFUL</div><h2>Intelligence that <em>fits your world.</em></h2></div><p>Thoughtful AI starts with your systems, your data and the outcomes your team needs.</p></div>
+  <div class="ai-layout">
+    <div class="ai-flow">
+      <div class="flow-node"><small>01 / YOUR ENVIRONMENT</small><strong>Your systems & data</strong><span>Products · APIs · Knowledge</span></div>
+      <div class="flow-connector"><span></span><small>SECURE INTEGRATION LAYER</small></div>
+      <div class="flow-core"><span>✳</span><b>AI integration layer</b><small>Connect · Understand · Orchestrate</small></div>
+      <div class="flow-branches"><i></i><i></i><i></i></div>
+      <div class="flow-outcomes"><span>AI applications</span><span>Assistants & bots</span><span>Automation</span></div>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-top"><div><span class="status-dot"></span> ORBYNTRA AI EXPLORER</div><span class="demo-tag">SCRIPTED DEMO</span></div>
+      <div class="chat-log" aria-live="polite">
+        @for (message of chatMessages; track $index) {
+          <div class="chat-row" [class.user]="message.from === 'you'"><span class="chat-avatar">{{ message.from === 'bot' ? 'O' : 'YOU' }}</span><p>{{ message.text }}</p></div>
+        }
+      </div>
+      <div class="suggestions"><button type="button" (click)="sendChat('How could AI support customer service?')">Customer service</button><button type="button" (click)="sendChat('Can you connect AI to our existing app?')">AI integrations</button><button type="button" (click)="sendChat('How do we start an app project?')">Build an app</button></div>
+      <form class="chat-input" (ngSubmit)="sendChat()"><input name="chatInput" [(ngModel)]="chatInput" placeholder="Ask about a solution..." aria-label="Ask about an AI solution"><button type="submit" aria-label="Send message">↗</button></form>
+      <p class="demo-note">This is a scripted product demonstration, not a live AI service.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section process-section" id="process">
+  <div class="section-head"><div><div class="eyebrow">HOW WE WORK</div><h2>Clear steps. <em>Real progress.</em></h2></div><p>A collaborative delivery process designed to keep decisions visible and momentum steady.</p></div>
+  <div class="process-grid">
+    @for (step of process; track step[0]) {
+      <article class="process-card"><span class="number">{{ step[0] }}</span><h3>{{ step[1] }}</h3><p>{{ step[2] }}</p><div class="deliverable"><small>YOU RECEIVE</small><span>{{ step[3] }}</span></div></article>
+    }
+  </div>
+</section>
+
+<section class="section tech-section" id="technology">
+  <div class="section-head"><div><div class="eyebrow">OUR TOOLKIT</div><h2>Technology with <em>intent.</em></h2></div><p>We select tools to suit the product, the team and the long-term operating environment.</p></div>
+  <div class="tech-tabs" role="tablist" aria-label="Technology categories">
+    @for (tab of techTabs; track tab) { <button type="button" role="tab" [attr.aria-selected]="activeTech === tab" [class.selected]="activeTech === tab" (click)="activeTech = tab">{{ tab }}</button> }
+  </div>
+  <div class="tech-list">@for (item of tech[activeTech]; track item) { <span>{{ item }}</span> }</div>
+  <div class="why-grid">
+    <article><span>01</span><h3>End-to-end ownership</h3><p>One connected team across discovery, engineering, release and ongoing care.</p></article>
+    <article><span>02</span><h3>Secure by design</h3><p>Thoughtful data handling, access boundaries and maintainable architecture.</p></article>
+    <article><span>03</span><h3>Transparent delivery</h3><p>Clear milestones, practical updates and decisions documented along the way.</p></article>
+    <article><span>04</span><h3>Long-term partnership</h3><p>Support that can continue as your product and priorities evolve.</p></article>
+  </div>
+</section>
+
+<section class="section global-section" id="global">
+  <div class="section-head"><div><div class="eyebrow">WORKING ACROSS BORDERS</div><h2>Local focus. <em>Global outlook.</em></h2></div><p>Based in Bengaluru, India. We work with distributed teams and align collaboration around your time zone.</p></div>
+  <div class="global-panel"><div class="global-mark">O<span>↗</span></div><div><small>HEADQUARTERS</small><h3>{{ company.headquarters }}</h3><p>Remote-friendly collaboration · Worldwide project conversations</p></div><div class="engagement"><small>WAYS TO ENGAGE</small><span>Fixed scope</span><span>Dedicated team</span><span>Maintenance retainer</span></div></div>
+  <p class="global-note">Destination references illustrate connectivity and do not imply offices or clients in those cities.</p>
+</section>
+
+<section class="section planner-section" id="planner">
+  <div class="section-head"><div><div class="eyebrow">YOUR NEXT STEP</div><h2>Shape your <em>project brief.</em></h2></div><p>A few starting details help us understand what you have in mind. No automated pricing or commitment.</p></div>
+  <div class="planner">
+    <label>What would you like to build?<select [(ngModel)]="selectedService" name="plannerService">@for (service of services; track service.number) { <option [value]="service.title">{{ service.title }}</option> }</select></label>
+    <label>Where are you in the journey?<select [(ngModel)]="projectStage" name="stage"><option>Exploring an idea</option><option>Planning</option><option>Design in progress</option><option>Existing product</option></select></label>
+    <label>Preferred timeline<select [(ngModel)]="timeline" name="timeline"><option>As soon as practical</option><option>1–3 months</option><option>3–6 months</option><option>Flexible</option></select></label>
+    <button class="button primary" type="button" (click)="form.service = selectedService; form.message = 'Project stage: ' + projectStage + '. Preferred timeline: ' + timeline + '. I would like to discuss the next steps.'; scrollTo('contact')">Continue to enquiry <span>↗</span></button>
+  </div>
+</section>
+
+<section class="section faq-section" id="faq">
+  <div class="section-head"><div><div class="eyebrow">GOOD TO KNOW</div><h2>Questions, <em>answered.</em></h2></div><p>A little clarity before the first conversation.</p></div>
+  <div class="faq-list">@for (faq of faqs; track faq[0]; let i = $index) {
+    <article class="faq-item"><button type="button" (click)="faqOpen = faqOpen === i ? -1 : i" [attr.aria-expanded]="faqOpen === i"><span>{{ faq[0] }}</span><b>{{ faqOpen === i ? '−' : '+' }}</b></button>@if (faqOpen === i) { <p>{{ faq[1] }}</p> }</article>
+  }</div>
+</section>
+
+<section class="section contact-section" id="contact">
+  <div class="contact-intro"><div class="eyebrow">LET’S TALK</div><h2>Have a good idea?<br><em>Let’s build it.</em></h2><p>Tell us a little about your project. We’ll use your note to start a focused conversation.</p><a class="contact-email" [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }} ↗</a><small class="placeholder-note">Replace this placeholder address with your verified business inbox before launch.</small></div>
+  <form class="contact-form" (ngSubmit)="submitContact()">
+    <div class="form-grid">
+      <label>Your name *<input name="name" [(ngModel)]="form.name" required maxlength="120" autocomplete="name"></label>
+      <label>Email address *<input name="email" [(ngModel)]="form.email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Company<input name="company" [(ngModel)]="form.company" maxlength="160" autocomplete="organization"></label>
+      <label>Country<input name="country" [(ngModel)]="form.country" maxlength="100" autocomplete="country-name"></label>
+      <label class="full">Service of interest<select name="service" [(ngModel)]="form.service"><option value="">Select a service</option>@for (service of services; track service.number) { <option [value]="service.title">{{ service.title }}</option> }</select></label>
+      <label class="full">Budget range (optional)<select name="budget" [(ngModel)]="form.budget"><option value="">Prefer to discuss</option><option>Under $5,000</option><option>$5,000–$15,000</option><option>$15,000–$50,000</option><option>$50,000+</option></select></label>
+      <label class="full">Tell us about your project *<textarea name="message" [(ngModel)]="form.message" required rows="4" maxlength="5000"></textarea></label>
+      <label class="honeypot" aria-hidden="true">Website<input name="website" [(ngModel)]="form.website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    @if (formError) { <p class="form-error" role="alert">{{ formError }}</p> }
+    @if (formStatus) { <p class="form-success" role="status">{{ formStatus }}</p> }
+    <button class="button primary submit-button" type="submit" [disabled]="sending">{{ sending ? 'Sending…' : 'Send project enquiry' }} <span>↗</span></button>
+    <small class="form-disclaimer">Your details are used to respond to this enquiry. Do not include passwords or sensitive personal information.</small>
+  </form>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-top"><a class="brand" href="#home" (click)="scrollTo('home')"><span class="brand-mark">O</span><span>{{ company.name }}</span></a><p>{{ company.tagline }}</p><a class="back-top" href="#home" (click)="scrollTo('home')">Back to top ↑</a></div>
+  <div class="footer-bottom"><span>© {{ company.name }}. All rights reserved.</span><span>{{ company.headquarters }}</span><span><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></div>
+</footer>
