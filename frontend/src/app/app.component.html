@@ -99,7 +99,7 @@
 
 <section class="section global-section" id="global">
   <div class="section-head"><div><div class="eyebrow">WORKING ACROSS BORDERS</div><h2>Local focus. <em>Global outlook.</em></h2></div><p>Based in Bengaluru, India. We work with distributed teams and align collaboration around your time zone.</p></div>
-  <div class="global-panel"><div class="global-mark">O<span>↗</span></div><div><small>HEADQUARTERS</small><h3>{{ company.headquarters }}</h3><p>Remote-friendly collaboration · Worldwide project conversations</p></div><div class="engagement"><small>WAYS TO ENGAGE</small><span>Fixed scope</span><span>Dedicated team</span><span>Maintenance retainer</span></div></div>
+  <div class="global-panel"><div class="global-mark">O<span>↗</span></div><div><small>HEADQUARTERS</small><h3>{{ company.headquarters }}</h3><p>Remote-friendly collaboration · Worldwide project conversations</p></div><div class="engagement"><small>WAYS TO ENGAGE</small><span>Fixed scope</span><span>Dedicated team</span><span>Maintenance retainer</span></div><div class="world-clocks"><small>LOCAL TIME · LIVE</small>@for (clock of clockCities; track clock.zone) { <div><span>{{ clock.city }}</span><b>{{ clock.time }}</b></div> }</div></div>
   <p class="global-note">Destination references illustrate connectivity and do not imply offices or clients in those cities.</p>
 </section>
 
@@ -109,7 +109,7 @@
     <label>What would you like to build?<select [(ngModel)]="selectedService" name="plannerService">@for (service of services; track service.number) { <option [value]="service.title">{{ service.title }}</option> }</select></label>
     <label>Where are you in the journey?<select [(ngModel)]="projectStage" name="stage"><option>Exploring an idea</option><option>Planning</option><option>Design in progress</option><option>Existing product</option></select></label>
     <label>Preferred timeline<select [(ngModel)]="timeline" name="timeline"><option>As soon as practical</option><option>1–3 months</option><option>3–6 months</option><option>Flexible</option></select></label>
-    <button class="button primary" type="button" (click)="form.service = selectedService; form.message = 'Project stage: ' + projectStage + '. Preferred timeline: ' + timeline + '. I would like to discuss the next steps.'; scrollTo('contact')">Continue to enquiry <span>↗</span></button>
+    <div class="planner-result"><small>YOUR PROJECT STARTING POINT</small><pre>{{ plannerSummary }}</pre><button class="button primary" type="button" (click)="form.service = selectedService; form.message = plannerSummary + '\n\nI would like to discuss the next steps.'; scrollTo('contact')">Continue to enquiry <span>↗</span></button></div>
   </div>
 </section>
 
