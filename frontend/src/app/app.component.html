@@ -41,7 +41,7 @@
   <div class="service-grid">
     @for (service of services; track service.number) {
       <article class="service-card" [class.wide]="service.number === '07'">
-        <div class="card-top"><span class="service-icon">{{ service.icon }}</span><span class="number">{{ service.number }}</span></div>
+        <div class="card-top"><span class="service-icon">{{ service.icon }}</span><span class="number">{{ service.number }}</span></div><orb-lottie [src]=""/assets/animations/" + service.animation" [label]="service.title"></orb-lottie>
         <h3>{{ service.title }}</h3><p>{{ service.copy }}</p>
         <ul>@for (item of service.deliverables; track item) { <li>{{ item }}</li> }</ul>
         <button class="text-link" type="button" (click)="discuss(service.title)">Discuss this service <span>↗</span></button>
@@ -53,7 +53,7 @@
 <section class="section ai-section" id="ai-solutions">
   <div class="section-head"><div><div class="eyebrow">AI, MADE USEFUL</div><h2>Intelligence that <em>fits your world.</em></h2></div><p>Thoughtful AI starts with your systems, your data and the outcomes your team needs.</p></div>
   <div class="ai-layout">
-    <div class="ai-flow">
+    <div class="ai-flow"><orb-lottie src="/assets/animations/ai-solutions.lottie" label="AI solutions"></orb-lottie>
       <div class="flow-node"><small>01 / YOUR ENVIRONMENT</small><strong>Your systems & data</strong><span>Products · APIs · Knowledge</span></div>
       <div class="flow-connector"><span></span><small>SECURE INTEGRATION LAYER</small></div>
       <div class="flow-core"><span>✳</span><b>AI integration layer</b><small>Connect · Understand · Orchestrate</small></div>
