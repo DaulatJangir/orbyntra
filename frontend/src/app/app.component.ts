@@ -6,12 +6,13 @@ import { COMPANY } from './company.config';
 import { GlobeComponent } from './globe.component';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { LottiePlayerComponent } from './lottie-player.component';
 
-type Service = { number: string; title: string; copy: string; deliverables: string[]; icon: string };
+type Service = { number: string; title: string; copy: string; deliverables: string[]; icon: string; animation: string };
 @Component({
   selector: 'orb-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, GlobeComponent],
+  imports: [CommonModule, FormsModule, GlobeComponent, LottiePlayerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -34,13 +35,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   form = { name: '', email: '', company: '', country: '', service: '', budget: '', message: '', website: '' };
 
   readonly services: Service[] = [
-    { number: '01', title: 'Software Development', icon: '⌘', copy: 'Purpose-built digital products engineered around your workflows, users and long-term goals.', deliverables: ['Web platforms & portals', 'APIs and integrations', 'Modernisation & architecture'] },
-    { number: '02', title: 'App Development', icon: '▣', copy: 'Intuitive mobile experiences that connect customers, teams and services wherever they are.', deliverables: ['iOS & Android apps', 'Cross-platform experiences', 'App APIs & dashboards'] },
-    { number: '03', title: 'AI Application Development', icon: '✳', copy: 'Practical AI capabilities embedded into products to make complex work feel simpler.', deliverables: ['AI-powered applications', 'LLM & RAG experiences', 'Intelligent workflows'] },
-    { number: '04', title: 'AI Bot Development', icon: '◉', copy: 'Helpful conversational interfaces that answer questions and move work forward.', deliverables: ['Customer support bots', 'Internal knowledge assistants', 'Task-oriented agents'] },
-    { number: '05', title: 'AI Integrations', icon: '⤳', copy: 'Connect AI capabilities with the systems and data your business already relies on.', deliverables: ['Third-party AI APIs', 'Business system connections', 'Workflow automation'] },
-    { number: '06', title: 'Software Maintenance', icon: '↻', copy: 'Keep existing software dependable, secure and ready for what comes next.', deliverables: ['Issue resolution', 'Performance improvements', 'Ongoing technical support'] },
-    { number: '07', title: 'End-to-End Development & Maintenance', icon: '◇', copy: 'One engineering partner from first discovery through launch, iteration and long-term care.', deliverables: ['Discovery to deployment', 'Full-stack delivery', 'Continuous improvement'] }
+    { number: '01', title: 'Software Development', icon: '⌘', animation: 'software-development.lottie', copy: 'Purpose-built digital products engineered around your workflows, users and long-term goals.', deliverables: ['Web platforms & portals', 'APIs and integrations', 'Modernisation & architecture'] },
+    { number: '02', title: 'App Development', icon: '▣', animation: 'app-development.lottie', copy: 'Intuitive mobile experiences that connect customers, teams and services wherever they are.', deliverables: ['iOS & Android apps', 'Cross-platform experiences', 'App APIs & dashboards'] },
+    { number: '03', title: 'AI Application Development', icon: '✳', animation: 'ai-applications.lottie', copy: 'Practical AI capabilities embedded into products to make complex work feel simpler.', deliverables: ['AI-powered applications', 'LLM & RAG experiences', 'Intelligent workflows'] },
+    { number: '04', title: 'AI Bot Development', icon: '◉', animation: 'ai-bots.lottie', copy: 'Helpful conversational interfaces that answer questions and move work forward.', deliverables: ['Customer support bots', 'Internal knowledge assistants', 'Task-oriented agents'] },
+    { number: '05', title: 'AI Integrations', icon: '⤳', animation: 'ai-integrations.lottie', copy: 'Connect AI capabilities with the systems and data your business already relies on.', deliverables: ['Third-party AI APIs', 'Business system connections', 'Workflow automation'] },
+    { number: '06', title: 'Software Maintenance', icon: '↻', animation: 'software-maintenance.lottie', copy: 'Keep existing software dependable, secure and ready for what comes next.', deliverables: ['Issue resolution', 'Performance improvements', 'Ongoing technical support'] },
+    { number: '07', title: 'End-to-End Development & Maintenance', icon: '◇', animation: 'end-to-end.lottie', copy: 'One engineering partner from first discovery through launch, iteration and long-term care.', deliverables: ['Discovery to deployment', 'Full-stack delivery', 'Continuous improvement'] }
   ];
   readonly process = [
     ['01','Discover','Understand your users, goals, constraints and success criteria.','Scope, priorities and a delivery roadmap.'],
