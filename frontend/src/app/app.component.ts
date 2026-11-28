@@ -1,9 +1,11 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { COMPANY } from './company.config';
 import { GlobeComponent } from './globe.component';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 type Service = { number: string; title: string; copy: string; deliverables: string[]; icon: string };
 @Component({
@@ -13,7 +15,8 @@ type Service = { number: string; title: string; copy: string; deliverables: stri
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit, OnDestroy {
+  private revealContext?: gsap.Context;
   readonly company = COMPANY;
   private readonly http = inject(HttpClient);
   menuOpen = false;
@@ -66,6 +69,23 @@ export class AppComponent {
     ['How do you work across time zones?','Working hours, review points and communication channels are agreed during kickoff for clear distributed collaboration.'],
     ['Can we discuss confidentiality?','Yes. Confidentiality requirements can be discussed before project information is shared and reflected in the appropriate agreement.']
   ];
+
+  ngAfterViewInit(): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    this.revealContext = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.service-card, .process-card, .why-grid article, .faq-item').forEach((element) => {
+        gsap.fromTo(element, { y: 22, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 0.65, ease: 'power2.out',
+          scrollTrigger: { trigger: element, start: 'top 88%', once: true }
+        });
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.revealContext?.revert();
+  }
 
   @HostListener('window:scroll')
   onScroll(): void {
