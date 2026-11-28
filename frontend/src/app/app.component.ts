@@ -24,6 +24,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   menuOpen = false;
   activeSection = 'home';
   scrolled = false;
+  scrollProgress = 0;
   selectedService = 'Software Development';
   projectStage = 'Planning';
   timeline = '1–3 months';
@@ -101,6 +102,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   @HostListener('window:scroll')
   onScroll(): void {
     this.scrolled = window.scrollY > 30;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    this.scrollProgress = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
     const sections = ['home','services','ai-solutions','process','technology','global','faq','contact'];
     for (const id of sections) {
       const el = document.getElementById(id);
