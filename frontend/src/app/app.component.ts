@@ -1,0 +1,123 @@
+import { Component, HostListener, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { COMPANY } from './company.config';
+
+type Service = { number: string; title: string; copy: string; deliverables: string[]; icon: string };
+@Component({
+  selector: 'orb-root',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss'
+})
+export class AppComponent {
+  readonly company = COMPANY;
+  private readonly http = inject(HttpClient);
+  menuOpen = false;
+  activeSection = 'home';
+  scrolled = false;
+  selectedService = 'Software Development';
+  projectStage = 'Planning';
+  timeline = '1–3 months';
+  faqOpen = 0;
+  chatInput = '';
+  chatMessages = [{ from: 'bot', text: 'Hello. I can help you explore how software and AI could support your next idea. What are you looking to build?' }];
+  sending = false;
+  formStatus = '';
+  formError = '';
+  form = { name: '', email: '', company: '', country: '', service: '', budget: '', message: '', website: '' };
+
+  readonly services: Service[] = [
+    { number: '01', title: 'Software Development', icon: '⌘', copy: 'Purpose-built digital products engineered around your workflows, users and long-term goals.', deliverables: ['Web platforms & portals', 'APIs and integrations', 'Modernisation & architecture'] },
+    { number: '02', title: 'App Development', icon: '▣', copy: 'Intuitive mobile experiences that connect customers, teams and services wherever they are.', deliverables: ['iOS & Android apps', 'Cross-platform experiences', 'App APIs & dashboards'] },
+    { number: '03', title: 'AI Application Development', icon: '✳', copy: 'Practical AI capabilities embedded into products to make complex work feel simpler.', deliverables: ['AI-powered applications', 'LLM & RAG experiences', 'Intelligent workflows'] },
+    { number: '04', title: 'AI Bot Development', icon: '◉', copy: 'Helpful conversational interfaces that answer questions and move work forward.', deliverables: ['Customer support bots', 'Internal knowledge assistants', 'Task-oriented agents'] },
+    { number: '05', title: 'AI Integrations', icon: '⤳', copy: 'Connect AI capabilities with the systems and data your business already relies on.', deliverables: ['Third-party AI APIs', 'Business system connections', 'Workflow automation'] },
+    { number: '06', title: 'Software Maintenance', icon: '↻', copy: 'Keep existing software dependable, secure and ready for what comes next.', deliverables: ['Issue resolution', 'Performance improvements', 'Ongoing technical support'] },
+    { number: '07', title: 'End-to-End Development & Maintenance', icon: '◇', copy: 'One engineering partner from first discovery through launch, iteration and long-term care.', deliverables: ['Discovery to deployment', 'Full-stack delivery', 'Continuous improvement'] }
+  ];
+  readonly process = [
+    ['01','Discover','Understand your users, goals, constraints and success criteria.','Scope, priorities and a delivery roadmap.'],
+    ['02','Design','Shape the experience, architecture and technical direction.','User flows, wireframes and an agreed plan.'],
+    ['03','Develop','Build in focused increments with clear progress reviews.','Working software and implementation notes.'],
+    ['04','Test','Review functionality, responsiveness and accessibility.','A release candidate and known-issue summary.'],
+    ['05','Deploy','Prepare environments and coordinate a controlled release.','Deployment and handover documentation.'],
+    ['06','Maintain','Improve, support and evolve the product over time.','A support plan and improvement backlog.']
+  ];
+  readonly tech: Record<string, string[]> = {
+    Frontend: ['Angular','TypeScript','JavaScript','HTML','SCSS','RxJS','Three.js'],
+    Backend: ['Java','Spring Boot','REST APIs','Node.js','Python','PostgreSQL','Redis'],
+    Mobile: ['Android','Kotlin','Flutter','Responsive UX','App APIs'],
+    AI: ['LLM integration','AI agents','RAG workflows','Chatbots','Embeddings','Automation'],
+    'Cloud & DevOps': ['Docker','CI/CD','GitHub Actions','AWS','Azure','Linux','Monitoring']
+  };
+  readonly techTabs = Object.keys(this.tech);
+  activeTech = 'Frontend';
+  readonly faqs = [
+    ['What kinds of businesses do you work with?','Startups, small and mid-size businesses, and enterprise teams. Scope and delivery are shaped around each project.'],
+    ['Can you take a project from idea to launch?','Yes. Engagements can include discovery, design, frontend and backend development, testing, deployment planning and ongoing maintenance.'],
+    ['Do you build AI applications and bots?','Yes. We develop AI-enabled applications, conversational assistants and integrations with existing business systems.'],
+    ['Which technologies do you use?','The right stack depends on the product. Our core engineering toolkit includes Angular, Java and Spring Boot, with cloud and AI technologies where they add value.'],
+    ['How do you estimate project cost?','We first understand requirements, constraints and delivery expectations. A proposal can then define scope and commercial terms.'],
+    ['Can you maintain an existing application?','Yes. We can review its architecture, understand current needs and agree a maintenance or improvement plan.'],
+    ['How do you work across time zones?','Working hours, review points and communication channels are agreed during kickoff for clear distributed collaboration.'],
+    ['Can we discuss confidentiality?','Yes. Confidentiality requirements can be discussed before project information is shared and reflected in the appropriate agreement.']
+  ];
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.scrolled = window.scrollY > 30;
+    const sections = ['home','services','ai-solutions','process','technology','global','faq','contact'];
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 150 && el.getBoundingClientRect().bottom > 150) {
+        this.activeSection = id;
+        break;
+      }
+    }
+  }
+  scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    this.menuOpen = false;
+  }
+  discuss(service: string): void {
+    this.form.service = service;
+    this.scrollTo('contact');
+  }
+  sendChat(prompt?: string): void {
+    const message = (prompt ?? this.chatInput).trim();
+    if (!message) return;
+    this.chatMessages = [...this.chatMessages, { from: 'you', text: message }];
+    this.chatInput = '';
+    const lower = message.toLowerCase();
+    let reply = 'A useful first step is to define the users, the main problem to solve and the systems this needs to connect with. Orbyntra can help shape that into a practical delivery plan.';
+    if (lower.includes('ai') || lower.includes('bot')) reply = 'An AI solution can combine a clear user experience, a secure integration layer and the right model or knowledge sources. We would start with a focused use case and measurable acceptance criteria.';
+    else if (lower.includes('app') || lower.includes('mobile')) reply = 'For an app, we would map the key user journeys, decide on native or cross-platform delivery, then plan the API and release approach.';
+    else if (lower.includes('cost') || lower.includes('price')) reply = 'Pricing depends on scope, integrations and delivery expectations. Share a short brief and we can discuss an appropriate proposal—there are no one-size-fits-all prices.';
+    this.chatMessages = [...this.chatMessages, { from: 'bot', text: reply }];
+  }
+  submitContact(): void {
+    this.formError = '';
+    this.formStatus = '';
+    if (!this.form.name.trim() || !this.form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email) || !this.form.message.trim()) {
+      this.formError = 'Please enter your name, a valid email address and a short project message.';
+      return;
+    }
+    if (this.form.website.trim()) { this.formStatus = 'Thank you. Your enquiry has been recorded.'; return; }
+    const payload = { ...this.form };
+    if (!this.company.contactEndpoint) {
+      const subject = encodeURIComponent('Project enquiry — ' + (payload.service || 'Orbyntra'));
+      const body = encodeURIComponent('Name: ' + payload.name + '\nEmail: ' + payload.email + '\nCompany: ' + payload.company + '\nCountry: ' + payload.country + '\nService: ' + payload.service + '\nBudget: ' + payload.budget + '\n\n' + payload.message);
+      window.location.href = 'mailto:' + this.company.contactEmail + '?subject=' + subject + '&body=' + body;
+      this.formStatus = 'Your email app should open with the enquiry drafted. Please review and send it there.';
+      return;
+    }
+    this.sending = true;
+    this.http.post(this.company.contactEndpoint, payload).subscribe({
+      next: () => { this.formStatus = 'Your enquiry has been submitted.'; this.form = { name:'',email:'',company:'',country:'',service:'',budget:'',message:'',website:'' }; this.sending = false; },
+      error: () => { this.formError = 'We could not submit the enquiry. Please try again or email us directly.'; this.sending = false; }
+    });
+  }
+}
