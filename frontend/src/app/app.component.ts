@@ -148,7 +148,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.formError = 'Please enter your name, a valid email address and a short project message.';
       return;
     }
-    if (this.form.website.trim()) { this.formStatus = 'Thank you. Your enquiry has been recorded.'; return; }
+    if (this.form.website.trim()) { this.formStatus = 'Thank you.'; return; }
     const payload = { ...this.form };
     if (!this.company.contactEndpoint) {
       const subject = encodeURIComponent('Project enquiry — ' + (payload.service || 'Orbyntra'));
