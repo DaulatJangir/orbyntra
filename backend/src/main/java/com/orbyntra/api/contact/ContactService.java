@@ -1,5 +1,6 @@
 package com.orbyntra.api.contact;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -7,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ContactService {
-    private final JavaMailSender mailSender;
+    private final ObjectProvider<JavaMailSender> mailSenderProvider;
 
     @Value("${app.mail.from:}")
     private String from;
@@ -15,12 +16,13 @@ public class ContactService {
     @Value("${app.mail.to:}")
     private String to;
 
-    public ContactService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+    public ContactService(ObjectProvider<JavaMailSender> mailSenderProvider) {
+        this.mailSenderProvider = mailSenderProvider;
     }
 
     public void send(ContactRequest request) {
-        if (from.isBlank() || to.isBlank()) {
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null || from.isBlank() || to.isBlank()) {
             throw new IllegalStateException("Contact email delivery is not configured.");
         }
         SimpleMailMessage mail = new SimpleMailMessage();
