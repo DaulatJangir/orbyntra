@@ -25,7 +25,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
       const element = this.host.nativeElement;
       this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      this.camera.position.z = 4.2;
+      this.camera.position.z = 5.2;
       this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.setSize(element.clientWidth, element.clientHeight);
