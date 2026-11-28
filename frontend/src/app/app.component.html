@@ -1,3 +1,4 @@
+<a class="skip-link" href="#main-content">Skip to content</a><div class="scroll-progress" [style.width.%]="scrollProgress" aria-hidden="true"></div>
 <header class="nav-wrap" [class.compact]="scrolled">
   <nav class="nav" aria-label="Main navigation">
     <a class="brand" href="#home" (click)="scrollTo('home')"><span class="brand-mark">O</span><span>{{ company.name }}</span></a>
@@ -14,7 +15,7 @@
   </nav>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
 <section class="hero section" id="home">
   <div class="hero-copy">
     <div class="eyebrow"><span class="pulse"></span> SOFTWARE · APPLICATIONS · AI</div>
