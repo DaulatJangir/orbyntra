@@ -18,6 +18,7 @@ type Service = { number: string; title: string; copy: string; deliverables: stri
 })
 export class AppComponent implements AfterViewInit, OnDestroy {
   private revealContext?: gsap.Context;
+  private clockTimer?: number;
   readonly company = COMPANY;
   private readonly http = inject(HttpClient);
   menuOpen = false;
@@ -60,6 +61,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   };
   readonly techTabs = Object.keys(this.tech);
   activeTech = 'Frontend';
+  readonly clockCities = [
+    { city: 'Bengaluru', zone: 'Asia/Kolkata', time: '' },
+    { city: 'London', zone: 'Europe/London', time: '' },
+    { city: 'New York', zone: 'America/New_York', time: '' },
+    { city: 'Singapore', zone: 'Asia/Singapore', time: '' }
+  ];
   readonly faqs = [
     ['What kinds of businesses do you work with?','Startups, small and mid-size businesses, and enterprise teams. Scope and delivery are shaped around each project.'],
     ['Can you take a project from idea to launch?','Yes. Engagements can include discovery, design, frontend and backend development, testing, deployment planning and ongoing maintenance.'],
@@ -72,6 +79,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   ];
 
   ngAfterViewInit(): void {
+    this.updateClocks();
+    this.clockTimer = window.setInterval(() => this.updateClocks(), 60_000);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     this.revealContext = gsap.context(() => {
@@ -85,6 +94,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.clockTimer !== undefined) window.clearInterval(this.clockTimer);
     this.revealContext?.revert();
   }
 
@@ -99,6 +109,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         break;
       }
     }
+  }
+  updateClocks(): void {
+    for (const clock of this.clockCities) {
+      clock.time = new Intl.DateTimeFormat('en-IN', { timeZone: clock.zone, hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
+    }
+  }
+  get plannerSummary(): string {
+    return `Service: ${this.selectedService}\nProject stage: ${this.projectStage}\nPreferred timeline: ${this.timeline}`;
   }
   scrollTo(id: string): void {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
