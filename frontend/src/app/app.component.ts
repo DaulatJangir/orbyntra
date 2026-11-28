@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { COMPANY } from './company.config';
+import { GlobeComponent } from './globe.component';
 
 type Service = { number: string; title: string; copy: string; deliverables: string[]; icon: string };
 @Component({
   selector: 'orb-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, GlobeComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
