@@ -16,6 +16,10 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private frame = 0;
   private observer?: ResizeObserver;
   private dragging = false;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointer = new THREE.Vector2();
+  private cityMarkers: THREE.Mesh[] = [];
+  private pulseRing?: THREE.Mesh;
   private lastX = 0;
   private lastY = 0;
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,7 +69,12 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     );
     this.group.add(wire);
 
-    const origin = new THREE.Vector3(0.62, -0.2, 1.38).normalize().multiplyScalar(radius);
+    const toSphere = (latitude: number, longitude: number): THREE.Vector3 => {
+      const lat = THREE.MathUtils.degToRad(latitude);
+      const lon = THREE.MathUtils.degToRad(longitude);
+      return new THREE.Vector3(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)).multiplyScalar(radius);
+    };
+    const origin = toSphere(12.9716, 77.5946);
     const marker = new THREE.Mesh(
       new THREE.SphereGeometry(0.045, 12, 12),
       new THREE.MeshBasicMaterial({ color: 0xF2C581 })
@@ -79,14 +88,22 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     halo.position.copy(origin.clone().multiplyScalar(1.008));
     halo.lookAt(origin.clone().multiplyScalar(2));
     this.group.add(halo);
+    this.pulseRing = new THREE.Mesh(new THREE.RingGeometry(0.095, 0.12, 40), new THREE.MeshBasicMaterial({ color: 0xF2C581, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+    this.pulseRing.position.copy(origin.clone().multiplyScalar(1.012));
+    this.pulseRing.lookAt(origin.clone().multiplyScalar(2));
+    this.group.add(this.pulseRing);
 
     const targets = [
-      new THREE.Vector3(-1.15, 0.85, 0.72), new THREE.Vector3(1.2, 0.95, 0.42),
-      new THREE.Vector3(1.3, -0.55, 0.55), new THREE.Vector3(-0.9, -0.85, 0.8),
-      new THREE.Vector3(0.3, 1.25, -0.7)
+      { city: 'Dubai', lat: 25.2048, lon: 55.2708 }, { city: 'Riyadh', lat: 24.7136, lon: 46.6753 },
+      { city: 'London', lat: 51.5072, lon: -0.1276 }, { city: 'Frankfurt', lat: 50.1109, lon: 8.6821 },
+      { city: 'Amsterdam', lat: 52.3676, lon: 4.9041 }, { city: 'New York', lat: 40.7128, lon: -74.0060 },
+      { city: 'San Francisco', lat: 37.7749, lon: -122.4194 }, { city: 'Toronto', lat: 43.6532, lon: -79.3832 },
+      { city: 'São Paulo', lat: -23.5505, lon: -46.6333 }, { city: 'Johannesburg', lat: -26.2041, lon: 28.0473 },
+      { city: 'Singapore', lat: 1.3521, lon: 103.8198 }, { city: 'Tokyo', lat: 35.6762, lon: 139.6503 },
+      { city: 'Sydney', lat: -33.8688, lon: 151.2093 }
     ];
     for (const target of targets) {
-      const end = target.normalize().multiplyScalar(radius);
+      const end = toSphere(target.lat, target.lon);
       const mid = origin.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(radius * 1.24);
       const curve = new THREE.QuadraticBezierCurve3(origin, mid, end);
       const arc = new THREE.Line(
@@ -97,6 +114,8 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
       this.group.add(arc);
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0xF2C581 }));
       dot.position.copy(end);
+      dot.userData['city'] = target.city;
+      this.cityMarkers.push(dot);
       this.group.add(dot);
     }
   }
@@ -112,7 +131,15 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
     this.dragging = true; this.lastX = event.clientX; this.lastY = event.clientY;
   };
   private readonly onPointerMove = (event: PointerEvent): void => {
-    if (!this.dragging || !this.group) return;
+    if (!this.dragging || !this.group) {
+      const rect = this.host.nativeElement.getBoundingClientRect();
+      this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      this.raycaster.setFromCamera(this.pointer, this.camera!);
+      const hit = this.raycaster.intersectObjects(this.cityMarkers, false)[0]?.object as THREE.Mesh | undefined;
+      this.host.nativeElement.title = hit ? String(hit.userData['city']) + ' · illustrative connection from Bengaluru' : 'Interactive globe centred on Bengaluru';
+      this.host.nativeElement.style.cursor = hit ? 'pointer' : 'grab';
+      return;
+    }
     const dx = event.clientX - this.lastX;
     const dy = event.clientY - this.lastY;
     this.group.rotation.y += dx * 0.006;
@@ -132,6 +159,11 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private animate = (): void => {
     this.frame = requestAnimationFrame(this.animate);
     if (this.group && !this.dragging && !this.reducedMotion) this.group.rotation.y += 0.0008;
+    if (this.pulseRing && !this.reducedMotion) {
+      const pulse = 1 + (Math.sin(performance.now() * 0.0018) + 1) * 0.28;
+      this.pulseRing.scale.setScalar(pulse);
+      (this.pulseRing.material as THREE.MeshBasicMaterial).opacity = 0.18 + (Math.sin(performance.now() * 0.0018) + 1) * 0.16;
+    }
     if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
   };
 
