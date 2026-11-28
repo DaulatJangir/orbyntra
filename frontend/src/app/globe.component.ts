@@ -5,7 +5,7 @@ import * as THREE from 'three';
   selector: 'orb-globe',
   standalone: true,
   template: '<div #host class="globe-host" aria-label="Interactive dotted globe centred on Bengaluru"></div>',
-  styles: [':host{display:block;position:absolute;inset:0;z-index:1;touch-action:pan-y}.globe-host{width:100%;height:100%;touch-action:pan-y}']
+  styles: [':host{display:block;position:absolute;inset:0;z-index:1;touch-action:pan-y}.globe-host{width:100%;height:100%;touch-action:pan-y;position:relative}.globe-host.globe-unavailable:after{content:"";position:absolute;left:50%;top:50%;width:min(76%,430px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(242,197,129,.28);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,rgba(242,197,129,.12) 23px 24px),radial-gradient(circle,rgba(242,197,129,.07),transparent 70%);box-shadow:0 0 70px rgba(242,197,129,.08),inset 0 0 60px rgba(242,197,129,.06)}']
 })
 export class GlobeComponent implements AfterViewInit, OnDestroy {
   @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
