@@ -155,7 +155,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.sending = true;
-    this.http.post(this.company.contactEndpoint, payload).subscribe({
+    this.http.post<{ message?: string }>(this.company.contactEndpoint, payload).subscribe({
       next: (response: { message?: string }) => { this.formStatus = response?.message || 'Your enquiry has been sent successfully. We will be in touch soon.'; this.form = { name:'',email:'',company:'',country:'',service:'',budget:'',message:'',website:'' }; this.sending = false; },
       error: () => { this.formError = 'We could not submit the enquiry. Please try again or email us directly.'; this.sending = false; }
     });
