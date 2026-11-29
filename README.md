@@ -31,11 +31,11 @@ npm start
 
 Open http://localhost:4200. API health: http://localhost:8080/actuator/health.
 
-The API starts without SMTP credentials. Contact delivery returns a service-unavailable response until mail settings are configured. With no frontend contact endpoint configured, the website opens a prefilled email draft instead of claiming an enquiry was sent.
+The API starts without SMTP credentials. The local Angular configuration points to `http://localhost:8080/api/contact`; successful delivery requires SMTP settings. The contact form posts the full enquiry to the API and displays the API's success message. On the GitHub Pages site, the production API endpoint must be configured after the backend is hosted; until then, the form clearly reports that the enquiry service is not connected rather than pretending an email was sent.
 
 ## Configuration
 
-Edit `frontend/src/app/company.config.ts` to change the company name, tagline, headquarters, verified contact email, contact endpoint and destination labels.
+The contact recipient is currently set to `jangirdaulat20@gmail.com` in the frontend company config and as the backend's default `MAIL_TO`. Edit `frontend/src/app/company.config.ts` to change the company name, tagline, headquarters, contact email, contact endpoint and destination labels. The production `contactEndpoint` must be set to the publicly hosted Spring Boot API URL.
 
 For Spring Boot email delivery, set these environment variables in the backend runtime:
 - `MAIL_HOST`
@@ -70,8 +70,8 @@ Add verified, appropriately licensed `.lottie` files to `frontend/public/assets/
 
 ## Before production
 
-1. Replace the placeholder contact email with a monitored business inbox.
-2. Configure SMTP, the production API endpoint and CORS.
+1. Confirm that `jangirdaulat20@gmail.com` is the monitored enquiry inbox.
+2. Deploy the Spring Boot API, configure SMTP, set the production API endpoint and configure CORS.
 3. Replace example domain entries in sitemap/robots metadata with the real domain.
 4. Replace draft privacy and terms pages with reviewed legal copy.
 5. Add only animations whose licence and source are verified.
