@@ -116,7 +116,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
       const end = toSphere(target.lat, target.lon);
       const mid = origin.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(radius * 1.24);
       const curve = new THREE.QuadraticBezierCurve3(origin, mid, end);
-      const arcMaterial = new THREE.LineDashedMaterial({ color: 0xF2C581, dashSize: 0.045, gapSize: 0.055, transparent: true, opacity: 0.62, dashOffset: 0 });
+      const arcMaterial = new THREE.LineDashedMaterial({ color: 0xF2C581, dashSize: 0.045, gapSize: 0.055, transparent: true, opacity: 0.62 });
       const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), arcMaterial);
       arc.computeLineDistances();
       this.arcMaterials.push(arcMaterial);
@@ -172,7 +172,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private animate = (): void => {
     this.frame = requestAnimationFrame(this.animate);
     if (this.group && !this.dragging && !this.reducedMotion) this.group.rotation.y += 0.0008;
-    if (!this.reducedMotion) this.arcMaterials.forEach((material) => { material.dashOffset -= 0.0018; });
+    if (!this.reducedMotion) this.arcMaterials.forEach((material, index) => { material.opacity = 0.38 + (Math.sin(performance.now() * 0.0015 + index * 0.42) + 1) * 0.14; });
     if (this.pulseRing && !this.reducedMotion) {
       const pulse = 1 + (Math.sin(performance.now() * 0.0018) + 1) * 0.28;
       this.pulseRing.scale.setScalar(pulse);
