@@ -60,22 +60,50 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private addGlobe(): void {
     if (!this.group) return;
     const points: THREE.Vector3[] = [];
-    const count = 1800;
     const radius = 1.55;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const ring = Math.sqrt(1 - y * y);
-      const theta = goldenAngle * i;
-      points.push(new THREE.Vector3(Math.cos(theta) * ring * radius, y * radius, Math.sin(theta) * ring * radius));
+    // Simplified Natural-Earth-style continent outlines, sampled into a dotted land surface.
+    const landmasses: number[][][] = [
+      [[-168,72],[-145,70],[-130,55],[-124,48],[-128,40],[-117,32],[-108,23],[-97,17],[-88,16],[-82,25],[-80,32],[-70,44],[-60,52],[-62,60],[-80,68],[-105,73],[-130,72]],
+      [[-81,12],[-72,10],[-62,5],[-50,-2],[-43,-14],[-48,-25],[-55,-36],[-67,-55],[-74,-42],[-77,-25],[-80,-8]],
+      [[-11,72],[5,71],[20,65],[33,60],[40,52],[30,45],[18,38],[5,36],[-7,43],[-12,55]],
+      [[-17,36],[3,37],[20,32],[33,20],[42,5],[40,-12],[30,-30],[18,-35],[5,-34],[-2,-20],[-9,-3],[-16,15]],
+      [[30,70],[55,72],[85,72],[115,65],[145,58],[165,50],[150,42],[135,35],[125,22],[112,8],[100,5],[90,20],[78,8],[65,22],[52,28],[42,40],[30,52]],
+      [[112,-11],[130,-10],[145,-17],[154,-28],[145,-39],[130,-43],[115,-34],[112,-22]],
+      [[47,-13],[51,-15],[50,-25],[46,-24]],
+      [[-8,58],[-5,58],[-4,51],[-7,50]]
+    ];
+    const insidePolygon = (lon: number, lat: number, polygon: number[][]): boolean => {
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const [xi, yi] = polygon[i];
+        const [xj, yj] = polygon[j];
+        const crosses = ((yi > lat) !== (yj > lat)) &&
+          (lon < ((xj - xi) * (lat - yi)) / ((yj - yi) || 0.000001) + xi);
+        if (crosses) inside = !inside;
+      }
+      return inside;
+    };
+    for (let lat = -58; lat <= 78; lat += 2.35) {
+      const rowOffset = (Math.round((lat + 58) / 2.35) % 2) * 1.15;
+      for (let lon = -179; lon <= 179; lon += 2.3) {
+        const sampleLon = lon + rowOffset;
+        if (!landmasses.some((polygon) => insidePolygon(sampleLon, lat, polygon))) continue;
+        const latRad = THREE.MathUtils.degToRad(lat);
+        const lonRad = THREE.MathUtils.degToRad(sampleLon);
+        points.push(new THREE.Vector3(
+          Math.cos(latRad) * Math.sin(lonRad) * radius,
+          Math.sin(latRad) * radius,
+          Math.cos(latRad) * Math.cos(lonRad) * radius
+        ));
+      }
     }
     const pointGeometry = new THREE.BufferGeometry().setFromPoints(points);
-    const pointMaterial = new THREE.PointsMaterial({ color: 0xF2C581, size: 0.018, transparent: true, opacity: 0.82, sizeAttenuation: true });
+    const pointMaterial = new THREE.PointsMaterial({ color: 0xF2C581, size: 0.022, transparent: true, opacity: 0.9, sizeAttenuation: true });
     this.group.add(new THREE.Points(pointGeometry, pointMaterial));
 
     const wire = new THREE.Mesh(
-      new THREE.SphereGeometry(radius * 0.985, 28, 20),
-      new THREE.MeshBasicMaterial({ color: 0xF2C581, wireframe: true, transparent: true, opacity: 0.075 })
+      new THREE.SphereGeometry(radius * 0.992, 48, 32),
+      new THREE.MeshBasicMaterial({ color: 0xF2C581, wireframe: true, transparent: true, opacity: 0.025 })
     );
     this.group.add(wire);
 
