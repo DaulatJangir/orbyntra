@@ -117,12 +117,12 @@
 <section class="section faq-section" id="faq">
   <div class="section-head"><div><div class="eyebrow">GOOD TO KNOW</div><h2>Questions, <em>answered.</em></h2></div><p>A little clarity before the first conversation.</p></div>
   <div class="faq-list">@for (faq of faqs; track faq[0]; let i = $index) {
-    <article class="faq-item"><button type="button" (click)="faqOpen = faqOpen === i ? -1 : i" [attr.aria-expanded]="faqOpen === i"><span>{{ faq[0] }}</span><b>{{ faqOpen === i ? '−' : '+' }}</b></button>@if (faqOpen === i) { <p>{{ faq[1] }}</p> }</article>
+    <article class="faq-item" [class.open]="faqOpen === i"><button type="button" (click)="faqOpen = faqOpen === i ? -1 : i" [attr.aria-expanded]="faqOpen === i" [attr.aria-controls]="'faq-answer-' + i"><span>{{ faq[0] }}</span><b [class.rotated]="faqOpen === i">{{ faqOpen === i ? '−' : '+' }}</b></button><div class="faq-answer" [id]="'faq-answer-' + i" [attr.aria-hidden]="faqOpen !== i"><div class="faq-answer-inner"><p>{{ faq[1] }}</p></div></div></article>
   }</div>
 </section>
 
 <section class="section contact-section" id="contact">
-  <div class="contact-intro"><div class="eyebrow">LET’S TALK</div><h2>Have a good idea?<br><em>Let’s build it.</em></h2><p>Tell us a little about your project. We’ll use your note to start a focused conversation.</p><a class="contact-email" [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }} ↗</a><small class="placeholder-note">Replace this placeholder address with your verified business inbox before launch.</small></div>
+  <div class="contact-intro"><div class="eyebrow">LET’S TALK</div><h2>Have a good idea?<br><em>Let’s build it.</em></h2><p>Tell us a little about your project. We’ll use your note to start a focused conversation.</p><a class="contact-email" [href]="'mailto:' + company.contactEmail">{{ company.contactEmail }} ↗</a><small class="contact-response-note">Project enquiries are sent directly to our team.</small></div>
   <form class="contact-form" (ngSubmit)="submitContact()">
     <div class="form-grid">
       <label>Your name *<input name="name" [(ngModel)]="form.name" required maxlength="120" autocomplete="name"></label>
