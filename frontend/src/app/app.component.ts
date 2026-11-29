@@ -64,9 +64,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   activeTech = 'Frontend';
   readonly clockCities = [
     { city: 'Bengaluru', zone: 'Asia/Kolkata', time: '' },
+    { city: 'Dubai', zone: 'Asia/Dubai', time: '' },
     { city: 'London', zone: 'Europe/London', time: '' },
+    { city: 'Frankfurt', zone: 'Europe/Berlin', time: '' },
     { city: 'New York', zone: 'America/New_York', time: '' },
-    { city: 'Singapore', zone: 'Asia/Singapore', time: '' }
+    { city: 'San Francisco', zone: 'America/Los_Angeles', time: '' },
+    { city: 'Singapore', zone: 'Asia/Singapore', time: '' },
+    { city: 'Tokyo', zone: 'Asia/Tokyo', time: '' }
   ];
   readonly faqs = [
     ['What kinds of businesses do you work with?','Startups, small and mid-size businesses, and enterprise teams. Scope and delivery are shaped around each project.'],
