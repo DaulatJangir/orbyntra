@@ -4,8 +4,14 @@ import * as THREE from 'three';
 @Component({
   selector: 'orb-globe',
   standalone: true,
-  template: '<div #host class="globe-host" aria-label="Interactive dotted globe centred on Bengaluru"></div>',
-  styles: [':host{display:block;position:absolute;inset:0;z-index:1;touch-action:pan-y}.globe-host{width:100%;height:100%;touch-action:pan-y;position:relative}.globe-host.globe-unavailable:after{content:"";position:absolute;left:50%;top:50%;width:min(76%,430px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(242,197,129,.28);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,rgba(242,197,129,.12) 23px 24px),radial-gradient(circle,rgba(242,197,129,.07),transparent 70%);box-shadow:0 0 70px rgba(242,197,129,.08),inset 0 0 60px rgba(242,197,129,.06)}']
+  template: `
+    <div #host class="globe-host" aria-label="Interactive dotted globe centred on Bengaluru">
+      <div class="city-tooltip" [class.visible]="tooltipCity" [style.left.px]="tooltipX" [style.top.px]="tooltipY" role="status" aria-live="polite">
+        <strong>{{ tooltipCity }}</strong><span>Connected from Bengaluru</span>
+      </div>
+    </div>
+  `,
+  styles: [':host{display:block;position:absolute;inset:0;z-index:1;touch-action:pan-y}.globe-host{width:100%;height:100%;touch-action:pan-y;position:relative}.city-tooltip{position:absolute;z-index:5;pointer-events:none;opacity:0;transform:translate(12px,12px) translateY(5px);transition:opacity .2s ease,transform .2s ease;padding:9px 12px;border:1px solid rgba(242,197,129,.45);border-radius:10px;background:rgba(0,0,0,.9);box-shadow:0 8px 28px rgba(0,0,0,.4);white-space:nowrap}.city-tooltip.visible{opacity:1;transform:translate(12px,12px)}.city-tooltip strong,.city-tooltip span{display:block}.city-tooltip strong{font:600 11px Inter,Arial,sans-serif;color:#F2C581}.city-tooltip span{font:9px Inter,Arial,sans-serif;color:rgba(242,197,129,.7);margin-top:3px}.globe-host.globe-unavailable:after{content:"";position:absolute;left:50%;top:50%;width:min(76%,430px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(242,197,129,.28);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,rgba(242,197,129,.12) 23px 24px),radial-gradient(circle,rgba(242,197,129,.07),transparent 70%);box-shadow:0 0 70px rgba(242,197,129,.08),inset 0 0 60px rgba(242,197,129,.06)}']
 })
 export class GlobeComponent implements AfterViewInit, OnDestroy {
   @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
@@ -19,6 +25,10 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private cityMarkers: THREE.Mesh[] = [];
+  private arcMaterials: THREE.LineDashedMaterial[] = [];
+  tooltipCity = '';
+  tooltipX = 0;
+  tooltipY = 0;
   private pulseRing?: THREE.Mesh;
   private lastX = 0;
   private lastY = 0;
@@ -106,11 +116,10 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
       const end = toSphere(target.lat, target.lon);
       const mid = origin.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(radius * 1.24);
       const curve = new THREE.QuadraticBezierCurve3(origin, mid, end);
-      const arc = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)),
-        new THREE.LineDashedMaterial({ color: 0xF2C581, dashSize: 0.045, gapSize: 0.055, transparent: true, opacity: 0.62 })
-      );
+      const arcMaterial = new THREE.LineDashedMaterial({ color: 0xF2C581, dashSize: 0.045, gapSize: 0.055, transparent: true, opacity: 0.62, dashOffset: 0 });
+      const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(48)), arcMaterial);
       arc.computeLineDistances();
+      this.arcMaterials.push(arcMaterial);
       this.group.add(arc);
       const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), new THREE.MeshBasicMaterial({ color: 0xF2C581 }));
       dot.position.copy(end);
@@ -129,6 +138,8 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   }
   private readonly onPointerDown = (event: PointerEvent): void => {
     this.dragging = true; this.lastX = event.clientX; this.lastY = event.clientY;
+    this.host.nativeElement.setPointerCapture?.(event.pointerId);
+    this.tooltipCity = '';
   };
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (!this.dragging || !this.group) {
@@ -136,8 +147,10 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
       this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       this.raycaster.setFromCamera(this.pointer, this.camera!);
       const hit = this.raycaster.intersectObjects(this.cityMarkers, false)[0]?.object as THREE.Mesh | undefined;
-      this.host.nativeElement.title = hit ? String(hit.userData['city']) + ' · illustrative connection from Bengaluru' : 'Interactive globe centred on Bengaluru';
-      this.host.nativeElement.style.cursor = hit ? 'pointer' : 'grab';
+      this.tooltipCity = hit ? String(hit.userData['city']) : '';
+      this.tooltipX = Math.min(Math.max(8, event.clientX - rect.left), Math.max(8, rect.width - 190));
+      this.tooltipY = Math.min(Math.max(8, event.clientY - rect.top), Math.max(8, rect.height - 58));
+      this.host.nativeElement.style.cursor = hit ? 'help' : 'grab';
       return;
     }
     const dx = event.clientX - this.lastX;
@@ -159,6 +172,7 @@ export class GlobeComponent implements AfterViewInit, OnDestroy {
   private animate = (): void => {
     this.frame = requestAnimationFrame(this.animate);
     if (this.group && !this.dragging && !this.reducedMotion) this.group.rotation.y += 0.0008;
+    if (!this.reducedMotion) this.arcMaterials.forEach((material) => { material.dashOffset -= 0.0018; });
     if (this.pulseRing && !this.reducedMotion) {
       const pulse = 1 + (Math.sin(performance.now() * 0.0018) + 1) * 0.28;
       this.pulseRing.scale.setScalar(pulse);
