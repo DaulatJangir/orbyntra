@@ -28,7 +28,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   selectedService = 'Software Development';
   projectStage = 'Planning';
   timeline = '1–3 months';
-  faqOpen = 0;
+  faqOpen = -1;
   chatInput = '';
   chatMessages = [{ from: 'bot', text: 'Hello. I can help you explore how software and AI could support your next idea. What are you looking to build?' }];
   sending = false;
@@ -151,15 +151,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (this.form.website.trim()) { this.formStatus = 'Thank you.'; return; }
     const payload = { ...this.form };
     if (!this.company.contactEndpoint) {
-      const subject = encodeURIComponent('Project enquiry — ' + (payload.service || 'Orbyntra'));
-      const body = encodeURIComponent('Name: ' + payload.name + '\nEmail: ' + payload.email + '\nCompany: ' + payload.company + '\nCountry: ' + payload.country + '\nService: ' + payload.service + '\nBudget: ' + payload.budget + '\n\n' + payload.message);
-      window.location.href = 'mailto:' + this.company.contactEmail + '?subject=' + subject + '&body=' + body;
-      this.formStatus = 'Your email app should open with the enquiry drafted. Please review and send it there.';
+      this.formError = 'The enquiry service is not connected yet. Please email us directly at ' + this.company.contactEmail + '.';
       return;
     }
     this.sending = true;
     this.http.post(this.company.contactEndpoint, payload).subscribe({
-      next: () => { this.formStatus = 'Your enquiry has been submitted.'; this.form = { name:'',email:'',company:'',country:'',service:'',budget:'',message:'',website:'' }; this.sending = false; },
+      next: (response: { message?: string }) => { this.formStatus = response?.message || 'Your enquiry has been sent successfully. We will be in touch soon.'; this.form = { name:'',email:'',company:'',country:'',service:'',budget:'',message:'',website:'' }; this.sending = false; },
       error: () => { this.formError = 'We could not submit the enquiry. Please try again or email us directly.'; this.sending = false; }
     });
   }
