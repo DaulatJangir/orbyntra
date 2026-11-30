@@ -6,11 +6,23 @@
     <button class="menu-toggle" type="button" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation">☰</button>
     <div class="nav-links" [class.open]="menuOpen">
       <a href="#home" [class.active]="activeSection === 'home'" (click)="scrollTo('home')">Home</a>
-      <a href="#services" [class.active]="activeSection === 'services'" (click)="scrollTo('services')">Services</a>
-      <a href="#ai-solutions" (click)="scrollTo('ai-solutions')">AI Solutions</a>
-      <a href="#process" (click)="scrollTo('process')">Process</a>
-      <a href="#global" (click)="scrollTo('global')">Global Reach</a>
-      <a href="#faq" (click)="scrollTo('faq')">FAQ</a>
+      <details class="nav-dropdown"><summary>Explore <span>⌄</span></summary><div class="nav-menu">
+        <a href="#services" (click)="scrollTo('services')"><b>Services</b><small>Software, apps, AI and support</small></a>
+        <a href="#ai-solutions" (click)="scrollTo('ai-solutions')"><b>AI solutions</b><small>Assistants, integrations and workflows</small></a>
+        <a href="#technology" (click)="scrollTo('technology')"><b>Technology</b><small>Our engineering toolkit</small></a>
+        <a href="#engagement" (click)="scrollTo('engagement')"><b>Engagement models</b><small>Ways to work together</small></a>
+      </div></details>
+      <details class="nav-dropdown"><summary>Company <span>⌄</span></summary><div class="nav-menu">
+        <a href="#process" (click)="scrollTo('process')"><b>How we work</b><small>From discovery to maintenance</small></a>
+        <a href="#principles" (click)="scrollTo('principles')"><b>Our principles</b><small>Quality, security and transparency</small></a>
+        <a href="#global" (click)="scrollTo('global')"><b>Global reach</b><small>Distributed collaboration</small></a>
+        <a href="#faq" (click)="scrollTo('faq')"><b>FAQs</b><small>Answers before kickoff</small></a>
+      </div></details>
+      <details class="nav-dropdown"><summary>Resources <span>⌄</span></summary><div class="nav-menu">
+        <a href="#planner" (click)="scrollTo('planner')"><b>Project planner</b><small>Shape an initial brief</small></a>
+        <a href="#delivery" (click)="scrollTo('delivery')"><b>Delivery checklist</b><small>What a project includes</small></a>
+        <a href="#contact" (click)="scrollTo('contact')"><b>Contact</b><small>Start a conversation</small></a>
+      </div></details>
       <a class="nav-cta" href="#contact" (click)="scrollTo('contact')">Start a Project <span>↗</span></a>
     </div>
   </nav>
@@ -82,6 +94,36 @@
     @for (step of process; track step[0]) {
       <article class="process-card"><span class="number">{{ step[0] }}</span><h3>{{ step[1] }}</h3><p>{{ step[2] }}</p><div class="deliverable"><small>YOU RECEIVE</small><span>{{ step[3] }}</span></div></article>
     }
+  </div>
+</section>
+
+<section class="section engagement-section" id="engagement">
+  <div class="section-head"><div><div class="eyebrow">FLEXIBLE COLLABORATION</div><h2>Choose how to <em>work together.</em></h2></div><p>Engagements can be shaped around project clarity, team capacity and the level of ongoing support you need.</p></div>
+  <div class="engagement-grid">
+    <article class="engagement-card"><span class="engagement-index">01 / DEFINED OUTCOME</span><h3>Fixed-scope project</h3><p>For initiatives with an agreed objective, deliverables and acceptance criteria.</p><ul><li>Discovery and scope alignment</li><li>Milestones and review points</li><li>Defined handover deliverables</li></ul><button class="text-link" type="button" (click)="chooseEngagement('Fixed-scope project')">Plan a defined project ↗</button></article>
+    <article class="engagement-card featured"><span class="engagement-index">02 / EXTEND CAPACITY</span><h3>Dedicated team</h3><p>For teams that need continuing engineering capacity across an evolving roadmap.</p><ul><li>Agreed roles and responsibilities</li><li>Shared backlog and cadence</li><li>Regular progress communication</li></ul><button class="text-link" type="button" (click)="chooseEngagement('Dedicated team')">Discuss team support ↗</button></article>
+    <article class="engagement-card"><span class="engagement-index">03 / CONTINUOUS CARE</span><h3>Maintenance retainer</h3><p>For existing products that need planned care, improvements and technical attention.</p><ul><li>Application review and priorities</li><li>Planned maintenance backlog</li><li>Agreed support boundaries</li></ul><button class="text-link" type="button" (click)="chooseEngagement('Maintenance retainer')">Review support needs ↗</button></article>
+  </div>
+  <p class="global-note">Availability, scope, service levels and commercial terms are confirmed individually in a written proposal.</p>
+</section>
+
+<section class="section principles-section" id="principles">
+  <div class="section-head"><div><div class="eyebrow">ENGINEERING PRINCIPLES</div><h2>Built for the <em>long run.</em></h2></div><p>Useful software is more than a launch. It should be understandable, supportable and ready to evolve.</p></div>
+  <div class="principles-grid">
+    <article><span>01</span><h3>Security-aware foundations</h3><p>Access boundaries, careful handling of data and secure configuration belong in the design conversation from the start.</p></article>
+    <article><span>02</span><h3>Maintainable architecture</h3><p>Clear interfaces, documented decisions and sensible separation of concerns help teams work confidently over time.</p></article>
+    <article><span>03</span><h3>Quality in every iteration</h3><p>Testing, review and accessibility checks are planned as part of delivery rather than left until the end.</p></article>
+    <article><span>04</span><h3>Operational readiness</h3><p>Deployment notes, environment configuration and handover planning help prepare a product for real-world operation.</p></article>
+  </div>
+</section>
+
+<section class="section delivery-section" id="delivery">
+  <div class="section-head"><div><div class="eyebrow">DELIVERY TOOLKIT</div><h2>Know what goes <em>into the work.</em></h2></div><p>Explore the practical activities that can be included in a project. The exact checklist is tailored during discovery.</p></div>
+  <div class="delivery-layout">
+    <div class="delivery-tabs" role="tablist" aria-label="Delivery phases">
+      @for (phase of deliveryPhases; track phase.name) { <button type="button" role="tab" [class.selected]="activeDelivery === phase.name" [attr.aria-selected]="activeDelivery === phase.name" (click)="activeDelivery = phase.name"><span>{{ phase.number }}</span>{{ phase.name }}</button> }
+    </div>
+    <div class="delivery-detail"><small>{{ activeDelivery.toUpperCase() }} / PROJECT ACTIVITIES</small><h3>{{ deliveryPhase.title }}</h3><p>{{ deliveryPhase.copy }}</p><ul>@for (item of deliveryPhase.items; track item) { <li>{{ item }}</li> }</ul><button class="button secondary" type="button" (click)="form.message = 'I would like to discuss the ' + activeDelivery.toLowerCase() + ' phase for my project.'; scrollTo('contact')">Discuss this phase ↗</button></div>
   </div>
 </section>
 
