@@ -53,6 +53,16 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     ['05','Deploy','Prepare environments and coordinate a controlled release.','Deployment and handover documentation.'],
     ['06','Maintain','Improve, support and evolve the product over time.','A support plan and improvement backlog.']
   ];
+  activeDelivery = 'Discover';
+  readonly deliveryPhases = [
+    { number: '01', name: 'Discover', title: 'Align on the problem before the solution.', copy: 'Create a shared understanding of users, business goals, constraints and what success should mean.', items: ['Stakeholder and user discussions', 'Current-state and requirements review', 'Scope, assumptions and priorities', 'Success measures and delivery roadmap'] },
+    { number: '02', name: 'Design', title: 'Make the experience and architecture tangible.', copy: 'Turn priorities into a coherent experience and a technical direction that can be reviewed before implementation.', items: ['User journeys and information structure', 'Wireframes or interface direction', 'Architecture and integration planning', 'Data, access and risk considerations'] },
+    { number: '03', name: 'Develop', title: 'Build in visible, reviewable increments.', copy: 'Deliver working capabilities in manageable increments with clear communication around progress and decisions.', items: ['Frontend and backend implementation', 'API and third-party integrations', 'Code review and technical documentation', 'Incremental demonstrations and feedback'] },
+    { number: '04', name: 'Validate', title: 'Check the product against agreed expectations.', copy: 'Review functionality and experience across supported devices and workflows before release.', items: ['Functional and regression testing', 'Responsive and browser checks', 'Accessibility review', 'Issue triage and release readiness'] },
+    { number: '05', name: 'Launch', title: 'Prepare a controlled handover and release.', copy: 'Coordinate release preparation with the environments, access and operational information the project requires.', items: ['Environment and configuration review', 'Deployment coordination', 'Release notes and known limitations', 'Handover and knowledge transfer'] },
+    { number: '06', name: 'Improve', title: 'Keep learning after the first release.', copy: 'Use feedback and operational priorities to plan maintenance and the next useful improvements.', items: ['Maintenance and issue prioritisation', 'Performance and reliability improvements', 'Feature roadmap refinement', 'Ongoing technical guidance'] }
+  ];
+  get deliveryPhase() { return this.deliveryPhases.find(phase => phase.name === this.activeDelivery) ?? this.deliveryPhases[0]; }
   readonly tech: Record<string, string[]> = {
     Frontend: ['Angular','TypeScript','JavaScript','HTML','SCSS','RxJS','Three.js'],
     Backend: ['Java','Spring Boot','REST APIs','Node.js','Python','PostgreSQL','Redis'],
@@ -108,7 +118,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.scrolled = window.scrollY > 30;
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     this.scrollProgress = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
-    const sections = ['home','services','ai-solutions','process','technology','global','faq','contact'];
+    const sections = ['home','services','ai-solutions','process','engagement','principles','delivery','technology','global','faq','contact'];
     for (const id of sections) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top <= 150 && el.getBoundingClientRect().bottom > 150) {
@@ -128,6 +138,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   scrollTo(id: string): void {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     this.menuOpen = false;
+  }
+  chooseEngagement(model: string): void {
+    this.form.message = 'I am interested in discussing a ' + model.toLowerCase() + ' engagement. Please help me understand the next steps.';
+    this.form.service = model === 'Maintenance retainer' ? 'Software Maintenance' : 'End-to-End Development & Maintenance';
+    this.scrollTo('contact');
   }
   discuss(service: string): void {
     this.form.service = service;
