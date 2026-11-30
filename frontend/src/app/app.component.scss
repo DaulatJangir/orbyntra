@@ -105,3 +105,28 @@ orb-globe { position:absolute; inset:0; z-index:1; }
 @media(max-width:760px){.world-clocks{grid-template-columns:1fr 1fr}.world-clocks>div{flex-direction:column;gap:5px}}
 
 .scroll-progress{position:fixed;z-index:1001;top:0;left:0;height:2px;background:#F2C581;box-shadow:0 0 10px rgba(242,197,129,.45);transition:width .08s linear;pointer-events:none}.skip-link{position:fixed;z-index:1100;top:8px;left:8px;padding:10px 14px;background:#F2C581;color:#000;border-radius:8px;transform:translateY(-160%);font-size:12px;font-weight:700}.skip-link:focus{transform:translateY(0)}
+
+
+/* Atmospheric black-and-gold motion layer */
+.ambient-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 18%,rgba(242,197,129,.55) 50%,transparent 100%),radial-gradient(1px 1px at 78% 24%,rgba(242,197,129,.42) 50%,transparent 100%),radial-gradient(1px 1px at 44% 68%,rgba(242,197,129,.38) 50%,transparent 100%),radial-gradient(1px 1px at 91% 82%,rgba(242,197,129,.48) 50%,transparent 100%),radial-gradient(1px 1px at 27% 88%,rgba(242,197,129,.32) 50%,transparent 100%);background-size:100% 100%;opacity:.72}
+.ambient-scene:before,.ambient-scene:after{content:"";position:absolute;inset:-20%;pointer-events:none}
+.ambient-scene:before{background:radial-gradient(ellipse at 12% 28%,rgba(242,197,129,.075),transparent 32%),radial-gradient(ellipse at 84% 54%,rgba(242,197,129,.065),transparent 34%),radial-gradient(ellipse at 48% 100%,rgba(242,197,129,.045),transparent 38%);animation:ambient-breathe 18s ease-in-out infinite alternate}
+.ambient-scene:after{inset:0;opacity:.12;background-image:linear-gradient(rgba(242,197,129,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(242,197,129,.09) 1px,transparent 1px);background-size:84px 84px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%)}
+.ambient-orb{position:absolute;display:block;width:clamp(180px,28vw,430px);aspect-ratio:1;border:1px solid rgba(242,197,129,.09);border-radius:50%;filter:blur(.2px);opacity:.34;will-change:transform}
+.ambient-orb:before,.ambient-orb:after{content:"";position:absolute;border-radius:50%;inset:12%;border:1px solid rgba(242,197,129,.08);transform:rotateX(68deg) rotate(24deg)}
+.ambient-orb:after{inset:26%;border-color:rgba(242,197,129,.1);transform:rotateY(68deg) rotate(-28deg)}
+.orb-a{left:-12%;top:8%;background:radial-gradient(circle at 50% 50%,rgba(242,197,129,.07),transparent 68%);animation:ambient-drift-a 30s ease-in-out infinite alternate}
+.orb-b{right:-13%;top:34%;width:clamp(240px,34vw,520px);background:radial-gradient(circle at 50% 50%,rgba(242,197,129,.06),transparent 70%);animation:ambient-drift-b 36s ease-in-out infinite alternate}
+.orb-c{left:34%;bottom:-35%;width:clamp(220px,30vw,460px);opacity:.2;background:radial-gradient(circle at 50% 50%,rgba(242,197,129,.07),transparent 70%);animation:ambient-drift-c 34s ease-in-out infinite alternate}
+.ambient-streak{position:absolute;height:1px;width:clamp(130px,20vw,300px);opacity:0;background:linear-gradient(90deg,transparent,rgba(242,197,129,.65),transparent);transform:rotate(-28deg);filter:drop-shadow(0 0 5px rgba(242,197,129,.35))}
+.streak-a{top:27%;left:-22%;animation:ambient-shoot 17s ease-in-out 3s infinite}
+.streak-b{top:72%;left:-25%;animation:ambient-shoot 23s ease-in-out 10s infinite}
+.ambient-grain{position:absolute;inset:0;opacity:.12;background-image:radial-gradient(rgba(242,197,129,.55) .55px,transparent .7px);background-size:5px 5px;mask-image:linear-gradient(transparent,black 20%,black 80%,transparent)}
+main,.footer{position:relative;z-index:1}
+@keyframes ambient-breathe{0%{transform:translate3d(-2%,1%,0) scale(.96)}100%{transform:translate3d(2%,-2%,0) scale(1.06)}}
+@keyframes ambient-drift-a{0%{transform:translate3d(0,0,0) rotate(0deg)}100%{transform:translate3d(12vw,8vh,0) rotate(24deg)}}
+@keyframes ambient-drift-b{0%{transform:translate3d(0,0,0) rotate(-12deg)}100%{transform:translate3d(-10vw,-7vh,0) rotate(18deg)}}
+@keyframes ambient-drift-c{0%{transform:translate3d(0,0,0) scale(.92)}100%{transform:translate3d(8vw,-10vh,0) scale(1.08)}}
+@keyframes ambient-shoot{0%,72%,100%{opacity:0;transform:translate3d(0,0,0) rotate(-28deg)}76%{opacity:.55}88%{opacity:0;transform:translate3d(145vw,-34vh,0) rotate(-28deg)}}
+@media(prefers-reduced-motion:reduce){.ambient-scene:before,.ambient-orb,.ambient-streak{animation:none!important}.ambient-streak{display:none}}
+@media(max-width:760px){.ambient-orb{opacity:.18}.ambient-grain{opacity:.07}.ambient-scene:after{background-size:56px 56px;opacity:.08}}
