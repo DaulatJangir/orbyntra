@@ -130,3 +130,31 @@ main,.footer{position:relative;z-index:1}
 @keyframes ambient-shoot{0%,72%,100%{opacity:0;transform:translate3d(0,0,0) rotate(-28deg)}76%{opacity:.55}88%{opacity:0;transform:translate3d(145vw,-34vh,0) rotate(-28deg)}}
 @media(prefers-reduced-motion:reduce){.ambient-scene:before,.ambient-orb,.ambient-streak{animation:none!important}.ambient-streak{display:none}}
 @media(max-width:760px){.ambient-orb{opacity:.18}.ambient-grain{opacity:.07}.ambient-scene:after{background-size:56px 56px;opacity:.08}}
+
+
+/* Premium animated atmosphere: aurora veils, orbital rings and drifting particles */
+.ambient-scene{isolation:isolate}
+.ambient-aurora{position:absolute;display:block;pointer-events:none;width:68vw;height:42vw;max-height:620px;min-height:300px;border-radius:50%;filter:blur(72px);opacity:.12;mix-blend-mode:screen;will-change:transform}
+.aurora-a{top:8%;left:-24%;background:radial-gradient(ellipse at 55% 50%,rgba(242,197,129,.52),rgba(184,126,55,.16) 38%,transparent 72%);animation:aurora-glide-a 28s ease-in-out infinite alternate}
+.aurora-b{right:-28%;top:42%;background:radial-gradient(ellipse at 42% 48%,rgba(242,197,129,.4),rgba(126,82,35,.12) 42%,transparent 72%);animation:aurora-glide-b 34s ease-in-out infinite alternate}
+.ambient-ring{position:absolute;display:block;width:clamp(280px,48vw,720px);aspect-ratio:1;border:1px solid rgba(242,197,129,.075);border-radius:50%;box-shadow:0 0 50px rgba(242,197,129,.025),inset 0 0 50px rgba(242,197,129,.025);will-change:transform}
+.ambient-ring:before,.ambient-ring:after{content:"";position:absolute;inset:10%;border:1px solid rgba(242,197,129,.055);border-radius:50%;transform:rotateX(68deg) rotate(22deg)}
+.ambient-ring:after{inset:23%;transform:rotateY(65deg) rotate(-28deg);border-color:rgba(242,197,129,.07)}
+.ring-a{top:4%;right:-22%;animation:ring-orbit-a 48s linear infinite}
+.ring-b{bottom:-38%;left:-20%;width:clamp(240px,36vw,540px);opacity:.6;animation:ring-orbit-b 62s linear infinite}
+.ambient-comet{position:absolute;display:block;width:180px;height:2px;border-radius:50%;opacity:0;background:linear-gradient(90deg,transparent,rgba(242,197,129,.95),rgba(255,229,184,.65),transparent);filter:drop-shadow(0 0 7px rgba(242,197,129,.75));transform:rotate(-32deg);will-change:transform,opacity}
+.comet-a{top:18%;left:-15%;animation:comet-flight 19s ease-in-out 2s infinite}
+.comet-b{top:66%;left:-18%;width:125px;animation:comet-flight 25s ease-in-out 11s infinite}
+.ambient-spark{position:absolute;display:block;width:4px;height:4px;border-radius:50%;background:#F2C581;box-shadow:0 0 9px 2px rgba(242,197,129,.52),0 0 24px rgba(242,197,129,.24);opacity:.28;will-change:transform,opacity}
+.spark-a{left:18%;top:34%;animation:spark-float-a 9s ease-in-out infinite}
+.spark-b{right:19%;top:22%;width:3px;height:3px;animation:spark-float-b 12s ease-in-out -3s infinite}
+.spark-c{right:32%;bottom:18%;width:5px;height:5px;animation:spark-float-a 14s ease-in-out -6s infinite}
+@keyframes aurora-glide-a{0%{transform:translate3d(0,0,0) rotate(-12deg) scale(.86)}50%{transform:translate3d(18vw,10vh,0) rotate(8deg) scale(1.08)}100%{transform:translate3d(30vw,-5vh,0) rotate(18deg) scale(.96)}}
+@keyframes aurora-glide-b{0%{transform:translate3d(0,0,0) rotate(18deg) scale(1)}50%{transform:translate3d(-15vw,-8vh,0) rotate(-8deg) scale(.88)}100%{transform:translate3d(-28vw,8vh,0) rotate(-18deg) scale(1.12)}}
+@keyframes ring-orbit-a{0%{transform:rotate(0deg) scale(.96)}50%{transform:rotate(180deg) scale(1.04)}100%{transform:rotate(360deg) scale(.96)}}
+@keyframes ring-orbit-b{0%{transform:rotateX(58deg) rotate(0deg)}100%{transform:rotateX(58deg) rotate(360deg)}}
+@keyframes comet-flight{0%,68%,100%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}72%{opacity:.72}88%{opacity:0;transform:translate3d(125vw,-25vh,0) rotate(-32deg)}}
+@keyframes spark-float-a{0%,100%{opacity:.18;transform:translate3d(0,0,0) scale(.7)}50%{opacity:.8;transform:translate3d(18px,-28px,0) scale(1.35)}}
+@keyframes spark-float-b{0%,100%{opacity:.15;transform:translate3d(0,0,0) scale(.8)}50%{opacity:.75;transform:translate3d(-22px,24px,0) scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.ambient-aurora,.ambient-ring,.ambient-comet,.ambient-spark{animation:none!important}.ambient-comet{display:none}}
+@media(max-width:760px){.ambient-aurora{width:100vw;height:70vw;filter:blur(54px);opacity:.09}.ambient-ring{opacity:.35}.ambient-spark{opacity:.2}}
